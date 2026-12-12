@@ -22,9 +22,9 @@ This is the initial Unity client foundation, not a finished game or a release AP
 1. Install Unity 2022.3 LTS with Android Build Support, Android SDK & NDK Tools, and OpenJDK.
 2. Open this repository folder in Unity Hub.
 3. Create/open the project and allow Unity to import packages.
-4. Create a scene named `Bootstrap`, add an empty GameObject named `GameBootstrap`, and attach `Assets/Scripts/Core/GameBootstrap.cs`.
-5. Add a Player object with a CharacterController and `ThirdPersonController`; assign a camera pivot and Main Camera with `ThirdPersonCamera`.
-6. Connect the UI to the server/language controllers. Configure real authentication and gameplay APIs before enabling online play.
+4. In the Unity menu, run **LEGACY RP > Build Prototype Scene**. This creates `Assets/Scenes/LEGACY_Prototype.unity` with a temporary capsule player, third-person camera, touch joystick, sprint hold button, and day/night controller.
+5. Open the generated scene and press Play to check the local greybox controls. Then switch to Android and test on a physical device.
+6. The generated ground and capsule are placeholders only. Replace them with the approved, legally usable map, character, and vehicle assets before production. See `Docs/FIVEM_ASSET_IMPORT_PIPELINE.md` and `Assets/Art/README.md`.
 
 ## Security boundary
 The client UI is never the authority for permissions, currency, purchases, bans, inventory, or player identity. The server must authenticate every request and enforce role permissions. Never ship API secrets or admin credentials in the APK.
