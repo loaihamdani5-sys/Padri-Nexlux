@@ -14,6 +14,7 @@ namespace LegacyRP.EditorTools {
     public static class LegacySceneBuilder {
         [MenuItem("LEGACY RP/Build Prototype Scene")]
         public static void BuildPrototypeScene() {
+            EnsureFolder("Assets", "Scenes");
             var scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
             scene.name = "LEGACY_Prototype";
 
@@ -81,7 +82,7 @@ namespace LegacyRP.EditorTools {
             joySO.ApplyModifiedPropertiesWithoutUndo();
 
             var sprint = CreatePanel(canvas.transform, "SPRINT", new Vector2(1f, 0f),
-                new Vector2(1f, 0f), new Vector2(0.82f, 0.10f), new Vector2(0.96f, 0.26f),
+                new Vector2(1f, 0f), new Vector2(-0.18f, 0.10f), new Vector2(-0.04f, 0.26f),
                 new Color(0.55f, 0.04f, 0.04f, 0.82f));
             var sprintText = new GameObject("Label", typeof(RectTransform), typeof(Text));
             sprintText.transform.SetParent(sprint.transform, false);
@@ -109,6 +110,11 @@ namespace LegacyRP.EditorTools {
             AssetDatabase.SaveAssets();
             Selection.activeGameObject = player;
             Debug.Log("LEGACY prototype scene created. This is a temporary greybox only; import the approved, licensed source map and art before production.");
+        }
+
+        private static void EnsureFolder(string parent, string folder) {
+            string path = parent + "/" + folder;
+            if (!AssetDatabase.IsValidFolder(path)) AssetDatabase.CreateFolder(parent, folder);
         }
 
         private static GameObject CreatePanel(Transform parent, string name, Vector2 anchorMin, Vector2 anchorMax,
