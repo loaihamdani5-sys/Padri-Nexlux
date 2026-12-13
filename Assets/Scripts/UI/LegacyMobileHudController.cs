@@ -41,6 +41,13 @@ namespace LegacyRP.UI {
         }
 
         [Obsolete("Use ApplySnapshot(LegacyPlayerHudSnapshot) after validating a server snapshot.")]
+        public void ApplySnapshot(LegacyPlayerHudSnapshot snapshot) {
+            state.SetVitals(snapshot.Health, snapshot.Armor, snapshot.Stamina);
+            state.SetCash(snapshot.Cash);
+            state.SetIdentity(snapshot.PlayerName, snapshot.ServerName);
+            Refresh();
+        }
+
         public void ApplySnapshot(float health, float armor, float stamina, int cash, string playerName, string serverName) {
             ApplySnapshot(new LegacyPlayerHudSnapshot(health, armor, stamina, cash, playerName, serverName));
         }
