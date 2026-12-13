@@ -29,12 +29,18 @@ namespace LegacyRP.Player {
             if (IsDead == dead) return;
             IsDead = dead;
             if (movement != null) movement.enabled = !dead;
-            if (inputBridge != null) inputBridge.SetSprint(false);
+            if (inputBridge != null) {
+                inputBridge.SetGameplayInputEnabled(!dead);
+                inputBridge.SetSprint(false);
+            }
             LifeStateChanged?.Invoke(IsDead);
         }
 
         private void OnDisable() {
-            if (inputBridge != null) inputBridge.SetSprint(false);
+            if (inputBridge != null) {
+                inputBridge.SetGameplayInputEnabled(false);
+                inputBridge.SetSprint(false);
+            }
         }
     }
 }
