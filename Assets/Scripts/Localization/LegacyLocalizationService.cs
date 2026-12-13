@@ -18,6 +18,7 @@ namespace LegacyRP.Localization {
     public sealed class LegacyLocalizationService : MonoBehaviour {
         private const string PreferenceKey = "legacy.language";
         public static LegacyLocalizationService Instance { get; private set; }
+        public static event Action<LegacyLocalizationService> ServiceReady;
         public LegacyLanguage CurrentLanguage { get; private set; } = LegacyLanguage.English;
         public event Action<LegacyLanguage> LanguageChanged;
 
@@ -72,6 +73,7 @@ namespace LegacyRP.Localization {
             Instance = this;
             DontDestroyOnLoad(gameObject);
             LoadSavedLanguage();
+            ServiceReady?.Invoke(this);
         }
 
         public void SetLanguage(LegacyLanguage language) {
