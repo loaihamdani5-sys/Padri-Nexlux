@@ -7,33 +7,56 @@ namespace LegacyRP.Localization {
     public sealed class LegacyLocalizedText : MonoBehaviour {
         [SerializeField] private TMP_Text target;
         [SerializeField] private LegacyTextKey textKey;
+        private LegacyLocalizationService subscribedService;
 
         private void Reset() {
             target = GetComponent<TMP_Text>();
         }
 
-        private void OnEnable() {
+        private void Awake() {
             if (target == null) target = GetComponent<TMP_Text>();
-            if (LegacyLocalizationService.Instance != null)
-                LegacyLocalizationService.Instance.LanguageChanged += Refresh;
-            Refresh(LegacyLocalizationService.Instance != null
-                ? LegacyLocalizationService.Instance.CurrentLanguage
-                : LegacyLanguage.English);
+        }
+
+        private void OnEnable() {
+            SubscribeToService();
+            Refresh();
+        }
+
+        private void Start() {
+            // Start runs after scene Awake calls, so this also handles a service
+            // whose execution order placed its Awake after this label's OnEnable.
+            SubscribeToService();
+            Refresh();
         }
 
         private void OnDisable() {
-            if (LegacyLocalizationService.Instance != null)
-                LegacyLocalizationService.Instance.LanguageChanged -= Refresh;
+            UnsubscribeFromService();
         }
 
         public void SetKey(LegacyTextKey key) {
             textKey = key;
-            Refresh(LegacyLocalizationService.Instance != null
-                ? LegacyLocalizationService.Instance.CurrentLanguage
-                : LegacyLanguage.English);
+            Refresh();
         }
 
-        private void Refresh(LegacyLanguage language) {
+        private void SubscribeToService() {
+            LegacyLocalizationService current = LegacyLocalizationService.Instance;
+            if (current == null || subscribedService == current) return;
+            UnsubscribeFromService();
+            subscribedService = current;
+            subscribedService.LanguageChanged += HandleLanguageChanged;
+        }
+
+        private void UnsubscribeFromService() {
+            if (subscribedService == null) return;
+            subscribedService.LanguageChanged -= HandleLanguageChanged;
+            subscribedService = null;
+        }
+
+        private void HandleLanguageChanged(LegacyLanguage language) {
+            Refresh();
+        }
+
+        private void Refresh() {
             if (target == null) return;
             LegacyLocalizationService service = LegacyLocalizationService.Instance;
             if (service != null) target.text = service.Get(textKey);
