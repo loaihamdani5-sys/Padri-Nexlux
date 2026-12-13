@@ -33,11 +33,16 @@ namespace LegacyRP.UI {
             ConfigureSlider(staminaBar);
             Refresh();
         }
-        public void ApplySnapshot(float health, float armor, float stamina, int cash, string playerName, string serverName) {
-            state.SetVitals(health, armor, stamina);
-            state.SetCash(cash);
-            state.SetIdentity(playerName, serverName);
+        public void ApplySnapshot(LegacyPlayerHudSnapshot snapshot) {
+            state.SetVitals(snapshot.Health, snapshot.Armor, snapshot.Stamina);
+            state.SetCash(snapshot.Cash);
+            state.SetIdentity(snapshot.PlayerName, snapshot.ServerName);
             Refresh();
+        }
+
+        [Obsolete("Use ApplySnapshot(LegacyPlayerHudSnapshot) after validating a server snapshot.")]
+        public void ApplySnapshot(float health, float armor, float stamina, int cash, string playerName, string serverName) {
+            ApplySnapshot(new LegacyPlayerHudSnapshot(health, armor, stamina, cash, playerName, serverName));
         }
         public void SetVitals(float health, float armor, float stamina) {
             state.SetVitals(health, armor, stamina);
