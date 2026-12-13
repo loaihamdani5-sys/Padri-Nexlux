@@ -25,6 +25,10 @@ namespace LegacyRP.Player {
             RespawnRequested?.Invoke();
         }
 
+        private void OnEnable() {
+            if (inputBridge != null) inputBridge.SetGameplayInputEnabled(!IsDead);
+        }
+
         private void SetDead(bool dead) {
             if (IsDead == dead) return;
             IsDead = dead;
