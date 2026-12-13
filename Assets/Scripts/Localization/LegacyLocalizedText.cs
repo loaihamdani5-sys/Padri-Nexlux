@@ -18,18 +18,18 @@ namespace LegacyRP.Localization {
         }
 
         private void OnEnable() {
-            SubscribeToService();
+            LegacyLocalizationService.ServiceReady += HandleServiceReady;
+            SubscribeToService(LegacyLocalizationService.Instance);
             Refresh();
         }
 
         private void Start() {
-            // Start runs after scene Awake calls, so this also handles a service
-            // whose execution order placed its Awake after this label's OnEnable.
-            SubscribeToService();
+            SubscribeToService(LegacyLocalizationService.Instance);
             Refresh();
         }
 
         private void OnDisable() {
+            LegacyLocalizationService.ServiceReady -= HandleServiceReady;
             UnsubscribeFromService();
         }
 
@@ -38,11 +38,15 @@ namespace LegacyRP.Localization {
             Refresh();
         }
 
-        private void SubscribeToService() {
-            LegacyLocalizationService current = LegacyLocalizationService.Instance;
-            if (current == null || subscribedService == current) return;
+        private void HandleServiceReady(LegacyLocalizationService service) {
+            SubscribeToService(service);
+            Refresh();
+        }
+
+        private void SubscribeToService(LegacyLocalizationService service) {
+            if (service == null || subscribedService == service) return;
             UnsubscribeFromService();
-            subscribedService = current;
+            subscribedService = service;
             subscribedService.LanguageChanged += HandleLanguageChanged;
         }
 
