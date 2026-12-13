@@ -1,6 +1,7 @@
 using UnityEngine;
 using LegacyRP.Core;
 using LegacyRP.Player;
+using LegacyRP.UI;
 
 namespace LegacyRP.World {
     /// <summary>
@@ -17,6 +18,8 @@ namespace LegacyRP.World {
         [SerializeField] private GameObject playerRoot;
         [SerializeField] private ThirdPersonController playerController;
         [SerializeField] private CharacterController characterController;
+        [SerializeField] private ThirdPersonCamera gameplayCamera;
+        [SerializeField] private MobilePlayerInputBridge mobileInputBridge;
 
         [Header("Gameplay presentation")]
         [SerializeField] private GameObject gameplayCameraRoot;
@@ -74,6 +77,11 @@ namespace LegacyRP.World {
             }
 
             enteredWorld = true;
+            if (gameplayCamera != null) {
+                gameplayCamera.SetTarget(playerRoot.transform);
+                playerController.SetCamera(gameplayCamera.transform);
+            }
+            if (mobileInputBridge != null) mobileInputBridge.SetPlayer(playerController);
             playerController.enabled = true;
             if (gameplayCameraRoot != null) gameplayCameraRoot.SetActive(true);
             if (gameplayHudRoot != null) gameplayHudRoot.SetActive(true);
