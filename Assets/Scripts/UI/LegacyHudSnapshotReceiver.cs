@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace LegacyRP.UI {
@@ -8,16 +9,21 @@ namespace LegacyRP.UI {
     /// </summary>
     public sealed class LegacyHudSnapshotReceiver : MonoBehaviour {
         [SerializeField] private LegacyMobileHudController hud;
+        [SerializeField] private LegacyRP.Player.LegacyPlayerLifeController lifeController;
         private long lastSequence = -1;
         private bool hasSnapshot;
+
+        public event Action<LegacyPlayerHudSnapshot> SnapshotAccepted;
 
         public bool Receive(long sequence, LegacyPlayerHudSnapshot snapshot) {
             if (hud == null || sequence < 0 || (hasSnapshot && sequence <= lastSequence))
                 return false;
 
             hud.ApplySnapshot(snapshot);
+            if (lifeController != null) lifeController.ApplyAuthoritativeSnapshot(snapshot);
             lastSequence = sequence;
             hasSnapshot = true;
+            SnapshotAccepted?.Invoke(snapshot);
             return true;
         }
 
