@@ -8,6 +8,7 @@ namespace LegacyRP.UI {
     /// </summary>
     public sealed class LegacyHudActionRouter : MonoBehaviour {
         [SerializeField] private LegacyMobileHudController hud;
+        [SerializeField] private LegacyRP.Player.LegacyPlayerLifeController lifeController;
 
         public event Action PhoneRequested;
         public event Action InventoryRequested;
@@ -33,10 +34,16 @@ namespace LegacyRP.UI {
             hud.MapPressed -= HandleMap;
         }
 
+        private bool CanUseWorldActions => lifeController == null || !lifeController.IsDead;
+
         private void HandlePhone() => PhoneRequested?.Invoke();
         private void HandleInventory() => InventoryRequested?.Invoke();
-        private void HandleInteraction() => InteractionRequested?.Invoke();
-        private void HandleVehicle() => VehicleRequested?.Invoke();
+        private void HandleInteraction() {
+            if (CanUseWorldActions) InteractionRequested?.Invoke();
+        }
+        private void HandleVehicle() {
+            if (CanUseWorldActions) VehicleRequested?.Invoke();
+        }
         private void HandleMap() => MapRequested?.Invoke();
     }
 }
