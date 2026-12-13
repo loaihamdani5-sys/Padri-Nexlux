@@ -63,7 +63,7 @@ namespace LegacyRP.Organizations {
         Invite, AcceptInvite, DeclineInvite, RemoveMember, PromoteMember,
         DemoteMember, TransferOwnership, Deposit, Withdraw, RequestStash,
         RequestGarage, CreateOrganization, DisbandOrganization,
-        DeclareWar, ProposeAlliance, LeaveOrganization, UpdateProfile
+        DeclareWar, ProposeAlliance, LeaveOrganization, UpdateProfile, RequestTerritory
     }
 
     [Serializable]
@@ -142,6 +142,16 @@ namespace LegacyRP.Organizations {
 
         public bool RequestWithdraw(string organizationId, long amount) =>
             amount > 0 && Send(LegacyOrganizationAction.Withdraw, organizationId, amount: amount);
+
+        public bool RequestStash(string organizationId) =>
+            Send(LegacyOrganizationAction.RequestStash, organizationId);
+
+        public bool RequestGarage(string organizationId) =>
+            Send(LegacyOrganizationAction.RequestGarage, organizationId);
+
+        public bool RequestTerritory(string organizationId, string territoryId) =>
+            !string.IsNullOrWhiteSpace(territoryId) &&
+            Send(LegacyOrganizationAction.RequestTerritory, organizationId, text: territoryId.Trim());
 
         public bool RequestLeave(string organizationId) =>
             Send(LegacyOrganizationAction.LeaveOrganization, organizationId);
