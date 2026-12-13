@@ -9,11 +9,17 @@ namespace LegacyRP.UI {
         [SerializeField] private MobileJoystick movementJoystick;
         [SerializeField] private LegacyRP.Player.ThirdPersonController player;
         [SerializeField] private bool sprintHeld;
+        [SerializeField] private bool gameplayInputEnabled = true;
 
         private void Update() {
             if (player == null) return;
-            player.MoveInput = movementJoystick != null ? movementJoystick.Value : Vector2.zero;
-            player.SprintHeld = sprintHeld;
+            player.MoveInput = gameplayInputEnabled && movementJoystick != null ? movementJoystick.Value : Vector2.zero;
+            player.SprintHeld = gameplayInputEnabled && sprintHeld;
+        }
+
+        public void SetGameplayInputEnabled(bool enabled) {
+            gameplayInputEnabled = enabled;
+            if (!enabled) ResetInput();
         }
 
         public void SetSprint(bool held) {
