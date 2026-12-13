@@ -63,18 +63,27 @@ namespace LegacyRP.World {
                 return false;
             }
 
+            if (!IsFinite(position) || !IsValidRotation(rotation)) {
+                SetConnecting(false);
+                Debug.LogError("LEGACY RP: Rejected invalid server spawn transform.");
+                return false;
+            }
+
             bool wasActive = playerRoot.activeSelf;
+            bool controllerWasEnabled = characterController != null && characterController.enabled;
             if (!wasActive) playerRoot.SetActive(true);
 
             if (characterController != null) characterController.enabled = false;
             playerRoot.transform.SetPositionAndRotation(position, rotation);
-            if (characterController != null) characterController.enabled = true;
 
             if (!session.EnterWorld()) {
+                if (characterController != null) characterController.enabled = controllerWasEnabled;
                 if (!wasActive) playerRoot.SetActive(false);
                 SetConnecting(false);
                 return false;
             }
+
+            if (characterController != null) characterController.enabled = controllerWasEnabled;
 
             enteredWorld = true;
             if (gameplayCamera != null) {
@@ -95,6 +104,22 @@ namespace LegacyRP.World {
             if (enteredWorld) return;
             SetConnecting(false);
             if (characterSelectionRoot != null) characterSelectionRoot.SetActive(true);
+        }
+
+        private static bool IsFinite(Vector3 value) {
+            return IsFinite(value.x) && IsFinite(value.y) && IsFinite(value.z);
+        }
+
+        private static bool IsValidRotation(Quaternion value) {
+            if (!IsFinite(value.x) || !IsFinite(value.y) ||
+                !IsFinite(value.z) || !IsFinite(value.w)) return false;
+            float magnitude = value.x * value.x + value.y * value.y +
+                              value.z * value.z + value.w * value.w;
+            return magnitude > 0.0001f;
+        }
+
+        private static bool IsFinite(float value) {
+            return !float.IsNaN(value) && !float.IsInfinity(value);
         }
 
         private void SetConnecting(bool visible) {
